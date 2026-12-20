@@ -1,0 +1,1325 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[nameinlink,capitalize,noabbrev]{cleveref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={A Working Note on the Kneser--Poulsen Conjecture},
+  pdfauthor={Research notebook}
+}
+
+\setlist[itemize]{topsep=4pt,itemsep=2pt,parsep=1pt}
+\setlist[enumerate]{topsep=4pt,itemsep=2pt,parsep=1pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{warning}[theorem]{Warning}
+
+\DeclareMathOperator{\Vol}{Vol}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Ran}{Ran}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\R}{\mathbb R}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\closed}{\textnormal{\textsf{closed}}}
+\newcommand{\open}{\textnormal{\textsf{open}}}
+\newcommand{\discarded}{\textnormal{\textsf{discarded}}}
+
+\title{A Working Note on the Kneser--Poulsen Conjecture\\
+\large Continuous Contractions, Codimension-Two Descent,\\
+Low Combined Gram Rank, and Failed Proof Routes}
+\author{Research notebook}
+\date{September 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note records a self-contained proof attempt for the Kneser--Poulsen
+inequalities for unions and intersections of Euclidean balls.  It is intended
+as a research log rather than as a literature survey: no public internet or
+connected source was consulted in its preparation, and no claim of novelty is
+made.
+
+The main closed result obtained here is the following.  Let two configurations
+$p=(p_i)_{i=1}^N$ and $q=(q_i)_{i=1}^N$ in $\R^d$ satisfy
+$|q_i-q_j|\le |p_i-p_j|$ for every pair.  After centering, let $G_p,G_q$ be
+their Gram matrices.  If
+\[
+  \rank(G_p+G_q)\le d+2,
+\]
+then contraction of the centers does not increase the volume of the union and
+does not decrease the volume of the intersection, for arbitrary positive and
+possibly unequal radii.  Since
+\[
+  \rank(G_p+G_q)\le \min\{2d,N-1\},
+\]
+this yields, in particular, the full planar statement and the statement for
+$N\le d+3$ in every dimension.
+
+The proof has three ingredients: a power-diagram first-variation formula for
+an analytic continuous contraction, a codimension-two descent based on a
+common additive shift of the squared radii, and an explicit Gram-matrix
+interpolation realizing every endpoint contraction as a continuous
+contraction in dimension $\rank(G_p+G_q)$.
+
+The note also records why several natural routes do not close the full
+conjecture: inclusion--exclusion loses control at triple and higher overlaps;
+straight-line motion need not be a continuous contraction; a Kirszbraun-type
+extension has the wrong inclusion direction; convex-hull volume can increase
+under pairwise contraction; codimension-two descent cannot simply be iterated;
+and higher-codimension slicing leads to a fractional-integral inversion that
+is not order preserving for arbitrary functions.  An exact scalar
+counterexample to the last inference is included.
+\end{abstract}
+
+\tableofcontents
+
+\section{Problem, conventions, and status}
+
+\subsection{Endpoint contractions}
+
+Let $d,N\ge 1$.  Consider two labelled configurations
+\[
+  p=(p_1,\dots,p_N),\qquad q=(q_1,\dots,q_N)
+\]
+in $\R^d$ and positive radii $r_1,\dots,r_N$.  We say that $q$ is an
+\emph{endpoint contraction} of $p$ if
+\begin{equation}\label{eq:endpoint-contraction}
+  |q_i-q_j|\le |p_i-p_j|,
+  \qquad 1\le i<j\le N.
+\end{equation}
+The desired inequalities are
+\begin{equation}\label{eq:union-goal}
+  \Vol_d\!\left(\bigcup_{i=1}^N B(q_i,r_i)\right)
+  \le
+  \Vol_d\!\left(\bigcup_{i=1}^N B(p_i,r_i)\right)
+\end{equation}
+and
+\begin{equation}\label{eq:intersection-goal}
+  \Vol_d\!\left(\bigcap_{i=1}^N B(q_i,r_i)\right)
+  \ge
+  \Vol_d\!\left(\bigcap_{i=1}^N B(p_i,r_i)\right).
+\end{equation}
+
+Open and closed balls give the same $d$-dimensional volume, since the boundary
+of a finite union of spheres has Lebesgue measure zero.  We therefore use
+closed balls for definiteness.  Empty intersections are allowed and have
+volume zero.  The case $N=1$ is equality.
+
+The endpoint hypothesis \eqref{eq:endpoint-contraction} is purely metric.  It
+does not supply a path from $p$ to $q$ along which every pairwise distance is
+nonincreasing.  This distinction is the central obstruction.
+
+\begin{definition}[Continuous contraction]
+A path $x_i:[0,1]\to\R^D$, $1\le i\le N$, is a continuous contraction if each
+function
+\[
+  t\longmapsto |x_i(t)-x_j(t)|
+\]
+is nonincreasing.  It is an analytic continuous contraction if all coordinate
+functions of all $x_i$ are real analytic on a neighborhood of $[0,1]$.
+\end{definition}
+
+\subsection{What is proved in this note}
+
+The following is the main closed statement.
+
+\begin{theorem}[Low combined Gram rank]\label{thm:low-rank}
+Translate $p$ and $q$ so that both have centroid zero, and let
+\[
+  G_p=(\ip{p_i}{p_j})_{i,j=1}^N,
+  \qquad
+  G_q=(\ip{q_i}{q_j})_{i,j=1}^N.
+\]
+Assume \eqref{eq:endpoint-contraction} and
+\begin{equation}\label{eq:rank-condition}
+  \rank(G_p+G_q)\le d+2.
+\end{equation}
+Then \eqref{eq:union-goal} and \eqref{eq:intersection-goal} hold for every
+choice of radii $r_i>0$.
+\end{theorem}
+
+Two consequences are immediate once the rank bounds are established.
+
+\begin{corollary}[Dimensions one and two]\label{cor:planar}
+For $d\le 2$, the union and intersection inequalities hold for arbitrary
+$N$ and arbitrary positive radii.
+\end{corollary}
+
+\begin{corollary}[At most $d+3$ balls]\label{cor:small-N}
+For every $d\ge1$, the union and intersection inequalities hold whenever
+$N\le d+3$.
+\end{corollary}
+
+The proof occupies \cref{sec:first-variation,sec:codim-two,sec:gram-path}.
+The unresolved passage to arbitrary $d,N$ is isolated in
+\cref{sec:higher-codim}.
+
+\begin{warning}[Scope]
+This note does not produce a proof of the unrestricted endpoint conjecture.
+The exact unresolved bridge is not a boundary-regularity issue: it is the
+absence of a justified order-preserving descent from a continuous contraction
+in ambient dimension larger than $d+2$.
+\end{warning}
+
+\section{Power-diagram first variation}\label{sec:first-variation}
+
+This section proves monotonicity along an analytic continuous contraction in
+the ambient dimension of the motion.
+
+\subsection{Nearest power cells and unions}
+
+Let $x_i=x_i(t)\in\R^D$ and let $R_i>0$ be fixed.  Define the power functions
+\[
+  \pi_i(z,t)=|z-x_i(t)|^2-R_i^2.
+\]
+The nearest power cell of index $i$ is
+\[
+  V_i(t)=\{z\in\R^D:\pi_i(z,t)\le \pi_j(z,t)\text{ for all }j\}.
+\]
+Its truncation by the $i$th ball is
+\[
+  C_i(t)=V_i(t)\cap B(x_i(t),R_i).
+\]
+The sets $C_i(t)$ form a partition of the union up to lower-dimensional
+boundaries:
+\begin{equation}\label{eq:union-partition}
+  \bigcup_{i=1}^N B(x_i(t),R_i)=\bigcup_{i=1}^N C_i(t).
+\end{equation}
+Indeed, if $z$ belongs to at least one ball, choose $i$ minimizing
+$\pi_i(z,t)$.  Then $\pi_i(z,t)\le0$, so $z\in C_i(t)$.
+
+For $i\ne j$, define the common truncated wall
+\[
+  W_{ij}(t)
+  =V_i(t)\cap V_j(t)\cap B(x_i(t),R_i).
+\]
+On $V_i(t)\cap V_j(t)$ one has $\pi_i=\pi_j$, so the condition of belonging
+to the $i$th ball is equivalent to the condition of belonging to the $j$th
+ball.  Thus the definition is symmetric in $i,j$.
+
+\begin{proposition}[Union first variation]\label{prop:union-first-variation}
+Let $x_1,\dots,x_N$ be an analytic motion in $\R^D$.  Write
+\[
+  \delta_{ij}(t)=|x_i(t)-x_j(t)|
+\]
+and
+\[
+  U(t)=\bigcup_{i=1}^N B(x_i(t),R_i).
+\]
+At every regular time $t$,
+\begin{equation}\label{eq:union-first-variation}
+  \frac{\dd}{\dd t}\Vol_D U(t)
+  =
+  \sum_{1\le i<j\le N}
+  \delta_{ij}'(t)\,
+  \Vol_{D-1} W_{ij}(t).
+\end{equation}
+After a generic perturbation-and-limit argument in the squared radii, it
+follows that an analytic continuous contraction makes the endpoint union
+volume nonincreasing for arbitrary fixed radii.
+\end{proposition}
+
+\begin{proof}
+We first argue at a regular time, meaning that no positive
+$(D-1)$-dimensional boundary piece is shared by more than two distinct power
+cells and that the relevant sphere--wall intersections are transverse.
+Triple junctions then have codimension at least two and do not contribute to
+first variation.
+
+The outer spherical part of $\partial C_i(t)$ is
+\[
+  S_i(t)=V_i(t)\cap \partial B(x_i(t),R_i).
+\]
+When the volumes of the moving pieces $C_i(t)$ are differentiated and summed,
+the fluxes across internal power walls cancel pairwise.  The only surviving
+flux is through the spherical pieces, whose normal velocity is
+$x_i'(t)\cdot n_i$.  Hence
+\begin{equation}\label{eq:reynolds-union}
+  \frac{\dd}{\dd t}\Vol_D U(t)
+  =
+  \sum_{i=1}^N
+  \int_{S_i(t)} x_i'(t)\cdot n_i\,\dd\cH^{D-1}.
+\end{equation}
+
+Fix $i$ and apply the divergence theorem to the constant vector field
+$x_i'(t)$ on $C_i(t)$.  Its divergence is zero.  On the common wall with
+$V_j(t)$, the outward unit normal of $V_i(t)$ is
+\[
+  e_{ij}(t)=\frac{x_j(t)-x_i(t)}{|x_j(t)-x_i(t)|},
+\]
+because
+\[
+  \nabla_z(\pi_i-\pi_j)=2(x_j-x_i).
+\]
+Therefore
+\begin{equation}\label{eq:div-union-cell}
+  \int_{S_i(t)}x_i'\cdot n_i\,\dd\cH^{D-1}
+  =-
+  \sum_{j\ne i}
+  x_i'\cdot e_{ij}\,
+  \Vol_{D-1}W_{ij}(t).
+\end{equation}
+Pairing the $i$ and $j$ contributions gives
+\[
+  -x_i'\cdot e_{ij}-x_j'\cdot e_{ji}
+  =(x_j'-x_i')\cdot e_{ij}
+  =\delta_{ij}'(t).
+\]
+Substitution into \eqref{eq:reynolds-union} proves
+\eqref{eq:union-first-variation} at every regular time.
+
+It remains to pass from regular motions to arbitrary radii.  Add independent
+constants $\eps_i$ to the squared radii, replacing $R_i^2$ by
+$R_i^2+\eps_i$.  For a generic sufficiently small vector $\eps$, every
+codimension-one degeneracy is governed by one of finitely many nonzero
+real-analytic determinant conditions in $t$; hence the exceptional times are
+finite.  On each complementary time interval,
+\eqref{eq:union-first-variation} holds.  If the motion is a continuous
+contraction, its right-hand side is nonpositive, and continuity of the union
+volume across the exceptional times gives
+\[
+  \Vol_D U_{\eps}(1)\le \Vol_D U_{\eps}(0).
+\]
+Choose generic perturbations tending to zero.  The volume of a finite union of
+balls is continuous in the centers and radii, so the endpoint inequality
+passes to the original radii.  Notice that this argument needs only convergence
+of endpoint volumes; it does not assume convergence of the individual wall
+integrals.
+
+If two centers coincide on a nontrivial time interval, analyticity makes them
+identical throughout the motion.  For the union, among permanently concentric
+balls one may delete every ball contained in another.  A collision occurring
+only at an endpoint is handled by continuity.  This completes the endpoint
+monotonicity argument.
+\end{proof}
+
+\subsection{Farthest power cells and intersections}
+
+Define the farthest power cell
+\[
+  V^i(t)=\{z\in\R^D:\pi_i(z,t)\ge \pi_j(z,t)\text{ for all }j\}
+\]
+and its truncation
+\[
+  C^i(t)=V^i(t)\cap B(x_i(t),R_i).
+\]
+These truncated farthest cells partition the common intersection.  Indeed,
+if $z\in C^i(t)$, then
+\[
+  \pi_j(z,t)\le\pi_i(z,t)\le0
+\]
+for every $j$, so $z$ lies in every ball.  Conversely, if $z$ lies in every
+ball, choose $i$ maximizing $\pi_i(z,t)$.
+
+Let
+\[
+  W^{ij}(t)=V^i(t)\cap V^j(t)\cap B(x_i(t),R_i).
+\]
+
+\begin{proposition}[Intersection first variation]\label{prop:intersection-first-variation}
+Under the assumptions of \cref{prop:union-first-variation}, let
+\[
+  K(t)=\bigcap_{i=1}^N B(x_i(t),R_i).
+\]
+At every regular time $t$,
+\begin{equation}\label{eq:intersection-first-variation}
+  \frac{\dd}{\dd t}\Vol_D K(t)
+  =-
+  \sum_{1\le i<j\le N}
+  \delta_{ij}'(t)\,
+  \Vol_{D-1}W^{ij}(t).
+\end{equation}
+After the same generic perturbation-and-limit argument, an analytic continuous
+contraction makes the endpoint intersection volume nondecreasing for arbitrary
+fixed radii.
+\end{proposition}
+
+\begin{proof}
+The proof repeats that of \cref{prop:union-first-variation}.  The only sign
+change comes from the orientation of a farthest-cell wall.  Since
+$V^i=\{\pi_i-\pi_j\ge0\}$, its outward unit normal on the $i,j$ wall is
+$-e_{ij}$.  The divergence theorem therefore gives
+\[
+  \int_{V^i\cap\partial B_i}x_i'\cdot n_i\,\dd\cH^{D-1}
+  =
+  \sum_{j\ne i}x_i'\cdot e_{ij}\,
+  \Vol_{D-1}W^{ij}.
+\]
+Pairing $i$ and $j$ produces
+\[
+  x_i'\cdot e_{ij}+x_j'\cdot e_{ji}
+  =(x_i'-x_j')\cdot e_{ij}
+  =-\delta_{ij}'.
+\]
+For generic perturbations of the squared radii, the exceptional times are
+finite, so the sign of the derivative can be integrated across the regular
+intervals.  Passing endpoint volumes to the limit gives the assertion for the
+original radii.  If several balls are permanently concentric, for the
+intersection one deletes every ball containing another.
+\end{proof}
+
+\section{Codimension-two descent}\label{sec:codim-two}
+
+The first-variation formula controls volume in the dimension where the motion
+occurs.  The following argument descends exactly two dimensions.
+
+\begin{theorem}[Codimension-two descent]\label{thm:codim-two}
+Suppose that configurations congruent to $p$ and $q$ are joined by an analytic
+continuous contraction in $\R^{d+2}$.  Then, for arbitrary radii $r_i>0$, the
+$d$-dimensional inequalities \eqref{eq:union-goal} and
+\eqref{eq:intersection-goal} hold.
+\end{theorem}
+
+\begin{proof}
+For $s\ge0$, replace the fixed radii in $\R^{d+2}$ by
+\begin{equation}\label{eq:squared-radius-shift}
+  R_i(s)=\sqrt{r_i^2+s}.
+\end{equation}
+For the union, write
+\[
+  H_U(t,s)=
+  \Vol_{d+2}\!\left(
+    \bigcup_{i=1}^N B_{d+2}(x_i(t),R_i(s))
+  \right)
+\]
+and
+\[
+  \Delta_U(s)=H_U(0,s)-H_U(1,s).
+\]
+To justify wall differentiation without imposing a genericity assumption on
+the original radii, fix a generic vector $\eta=(\eta_i)$ with
+$r_i^2+\eta_i>0$, and define $H_{U,\eta}$ and $\Delta_{U,\eta}$ by replacing
+$r_i^2$ with $r_i^2+\eta_i$.  Integrating
+\cref{prop:union-first-variation} across the finitely many regular time
+intervals gives
+\begin{equation}\label{eq:delta-union-wall}
+  \Delta_{U,\eta}(s)
+  =
+  \int_0^1
+  \sum_{i<j}
+  \bigl(-\delta_{ij}'(t)\bigr)
+  A_{ij,\eta}(t,s)\,\dd t,
+\end{equation}
+where $A_{ij,\eta}(t,s)$ is the $(d+1)$-dimensional volume of the
+corresponding nearest-power wall.
+
+The common shift by $s$ leaves this perturbed power diagram unchanged, because
+\[
+  \bigl(|z-x_i|^2-r_i^2-\eta_i-s\bigr)
+  -
+  \bigl(|z-x_j|^2-r_j^2-\eta_j-s\bigr)
+\]
+does not depend on $s$.  On the fixed $i,j$ power wall, truncation by the
+balls is equivalent to
+\[
+  |z-x_i(t)|^2-r_i^2-\eta_i\le s.
+\]
+Consequently the truncated wall sets increase with $s$, and
+\[
+  s\longmapsto A_{ij,\eta}(t,s)
+\]
+is nondecreasing.  Since $-\delta_{ij}'(t)\ge0$, formula
+\eqref{eq:delta-union-wall} shows that $\Delta_{U,\eta}$ is nondecreasing.
+Now choose generic vectors $\eta^{(n)}\to0$.  Continuity of finite-union
+volume in the radii gives
+\[
+  \Delta_{U,\eta^{(n)}}(s)\longrightarrow\Delta_U(s)
+  \qquad	ext{for every fixed }s\ge0.
+\]
+A pointwise limit of nondecreasing functions is nondecreasing.  Hence
+\begin{equation}\label{eq:delta-union-monotone}
+  s\longmapsto\Delta_U(s)
+  \quad\text{is nondecreasing on }[0,\infty).
+\end{equation}
+
+It remains to identify the right derivative at $s=0$.  Consider an endpoint
+configuration $c=(c_i)$ congruent to a configuration in $\R^d$.  It lies in
+some $d$-dimensional affine subspace $E\subset\R^{d+2}$.  Define the profile
+\[
+  F_{U,c}(u)=
+  \Vol_d\!\left(
+    \bigcup_{i=1}^N B_E(c_i,\sqrt{r_i^2+u})
+  \right),
+\]
+where a ball is declared empty when $r_i^2+u<0$.  Decompose
+$\R^{d+2}=E\oplus E^\perp$ and use polar coordinates in the two-dimensional
+space $E^\perp$.  The section at a perpendicular vector $z$ is exactly the
+$d$-dimensional union represented by $F_{U,c}(s-|z|^2)$.  Hence
+\begin{align}
+  H_{U,c}(s)
+  &=\int_{\R^2}F_{U,c}(s-|z|^2)\,\dd z \notag\\
+  &=2\pi\int_0^\infty \rho F_{U,c}(s-\rho^2)\,\dd\rho \notag\\
+  &=\pi\int_{-\infty}^sF_{U,c}(u)\,\dd u.
+  \label{eq:codim-two-slice}
+\end{align}
+Because all $r_i$ are positive, $F_{U,c}$ is continuous near $u=0$; this
+follows, for example, from continuity of the volume of a finite union under
+Hausdorff-continuous changes of its balls.  Therefore
+\begin{equation}\label{eq:endpoint-derivative-union}
+  H_{U,c}'(0+)=\pi F_{U,c}(0).
+\end{equation}
+The two endpoint configurations need not lie in the same $d$-plane; the
+calculation is performed separately in their respective endpoint subspaces.
+Combining \eqref{eq:endpoint-derivative-union} at $t=0$ and $t=1$ gives
+\begin{align}
+  \Delta_U'(0+)
+  =\pi\Biggl[
+  &\Vol_d\!\left(\bigcup_iB(p_i,r_i)\right)
+  \notag\\[-1mm]
+  &-\Vol_d\!\left(\bigcup_iB(q_i,r_i)\right)
+  \Biggr].
+  \label{eq:delta-derivative-union}
+\end{align}
+A finite right derivative of a nondecreasing function is nonnegative, so
+\eqref{eq:delta-union-monotone} and \eqref{eq:delta-derivative-union} prove the
+union inequality.
+
+For intersections, define
+\[
+  H_K(t,s)=
+  \Vol_{d+2}\!\left(
+    \bigcap_{i=1}^N B_{d+2}(x_i(t),R_i(s))
+  \right)
+\]
+and
+\[
+  \Delta_K(s)=H_K(1,s)-H_K(0,s).
+\]
+For generic $\eta$, the farthest-power formula gives
+\[
+  \Delta_{K,\eta}(s)
+  =
+  \int_0^1\sum_{i<j}
+  \bigl(-\delta_{ij}'(t)\bigr)A^{ij}_{\eta}(t,s)\,\dd t.
+\]
+The perturbed farthest power diagram is also unchanged by the common shift in
+squared radii, and the truncated walls again increase with $s$.  Thus every
+$\Delta_{K,\eta}$ is nondecreasing.  Letting generic $\eta\to0$ and using
+continuity of finite-intersection volume shows that $\Delta_K$ is
+nondecreasing.  The same two-dimensional slicing identity yields
+\[
+  \Delta_K'(0+)
+  =\pi\Biggl[
+  \Vol_d\!\left(\bigcap_iB(q_i,r_i)\right)
+  -
+  \Vol_d\!\left(\bigcap_iB(p_i,r_i)\right)
+  \Biggr]\ge0.
+\]
+This is the intersection inequality.
+\end{proof}
+
+\begin{remark}[Why the shift is made in squared radii]
+The parameterization $R_i(s)^2=r_i^2+s$ is not cosmetic.  It is precisely what
+leaves every difference of power functions invariant.  A common additive
+shift of the radii themselves would change the weighted power diagram and
+would destroy the wall monotonicity used in
+\eqref{eq:delta-union-wall}.
+\end{remark}
+
+\section{A minimal-rank Gram interpolation}\label{sec:gram-path}
+
+Every endpoint contraction admits a continuous contraction after increasing
+the ambient dimension.  The useful dimension is the rank of the sum of the
+centered endpoint Gram matrices.
+
+\subsection{Centering and rank bounds}
+
+Translation does not affect pairwise distances or ball volumes, so assume
+\[
+  \sum_{i=1}^Np_i=0,
+  \qquad
+  \sum_{i=1}^Nq_i=0.
+\]
+Let
+\[
+  A=G_p,
+  \qquad
+  B=G_q,
+  \qquad
+  C=A+B,
+  \qquad
+  R=\rank C.
+\]
+The matrices $A,B,C$ are positive semidefinite.  For positive semidefinite
+matrices,
+\[
+  \ker(A+B)=\ker A\cap\ker B.
+\]
+Indeed, $(A+B)v=0$ implies
+\[
+  0=v^{\mathsf T}(A+B)v=v^{\mathsf T}Av+v^{\mathsf T}Bv,
+\]
+and both terms are nonnegative, so $A^{1/2}v=B^{1/2}v=0$.  Consequently
+\[
+  \Ran(A+B)=\Ran A+\Ran B.
+\]
+It follows that
+\begin{equation}\label{eq:rank-2d}
+  R\le\rank A+\rank B\le2d.
+\end{equation}
+Moreover, centering gives $A\1=B\1=0$, hence
+\begin{equation}\label{eq:rank-Nminus1}
+  R\le N-1.
+\end{equation}
+Thus
+\begin{equation}\label{eq:rank-min-bound}
+  R\le\min\{2d,N-1\}.
+\end{equation}
+
+\subsection{Explicit factorization of the interpolated Gram matrix}
+
+Define
+\begin{equation}\label{eq:gram-interpolation}
+  G(\theta)=\cos^2\theta\,A+\sin^2\theta\,B,
+  \qquad 0\le\theta\le\frac\pi2.
+\end{equation}
+Every $G(\theta)$ is positive semidefinite and has range contained in
+$S=\Ran C$, which has dimension $R$.
+
+Choose an $N\times R$ matrix $V$ whose columns form an orthonormal basis of
+$S$.  Set
+\[
+  A_S=V^{\mathsf T}AV,
+  \qquad
+  B_S=V^{\mathsf T}BV,
+  \qquad
+  C_S=A_S+B_S.
+\]
+The matrix $C_S$ is positive definite.  Define
+\[
+  \widehat A=C_S^{-1/2}A_SC_S^{-1/2}.
+\]
+Then
+\[
+  0\le\widehat A\le I_R,
+  \qquad
+  C_S^{-1/2}B_SC_S^{-1/2}=I_R-\widehat A.
+\]
+Choose an orthogonal matrix $U$ such that
+\[
+  \widehat A=U\diag(\lambda_1,\dots,\lambda_R)U^{\mathsf T},
+  \qquad 0\le\lambda_k\le1.
+\]
+For $0\le\theta\le\pi/2$, put
+\[
+  g_k(\theta)=
+  \lambda_k\cos^2\theta+(1-\lambda_k)\sin^2\theta.
+\]
+Choose an analytic scalar factor $h_k$ with $h_k^2=g_k$ by setting
+\[
+  h_k(\theta)=
+  \begin{cases}
+    \sin\theta, & \lambda_k=0,\\
+    \cos\theta, & \lambda_k=1,\\
+    \sqrt{g_k(\theta)}, & 0<\lambda_k<1,
+  \end{cases}
+\]
+where the last square root is the positive analytic branch.  Define the
+$R\times N$ matrix
+\begin{equation}\label{eq:Xtheta}
+  X(\theta)=
+  \diag\bigl(h_1(\theta),\dots,h_R(\theta)\bigr)
+  U^{\mathsf T}C_S^{1/2}V^{\mathsf T}.
+\end{equation}
+A direct multiplication gives
+\begin{align*}
+  X(\theta)^{\mathsf T}X(\theta)
+  &=V C_S^{1/2}U
+  \diag(g_1(\theta),\dots,g_R(\theta))
+  U^{\mathsf T}C_S^{1/2}V^{\mathsf T}\\
+  &=\cos^2\theta\,A+\sin^2\theta\,B\\
+  &=G(\theta).
+\end{align*}
+Let $x_i(\theta)\in\R^R$ be the $i$th column of $X(\theta)$.  Each $h_k$ is
+real analytic on a neighborhood of $[0,\pi/2]$, so the entire path is
+analytic.  The signed choices $\sin\theta$ and $\cos\theta$ at the endpoint
+rank changes avoid the nonanalytic absolute values that would arise from the
+principal square root outside the interval.
+
+\begin{lemma}[Gram-path continuous contraction]\label{lem:gram-contraction}
+The configurations $x(0)$ and $x(\pi/2)$ are congruent to $p$ and $q$,
+respectively, and $\theta\mapsto x(\theta)$ is an analytic continuous
+contraction in $\R^R$.
+\end{lemma}
+
+\begin{proof}
+At the endpoints, $X(0)^{\mathsf T}X(0)=A$ and
+$X(\pi/2)^{\mathsf T}X(\pi/2)=B$.  Equality of Gram matrices for centered
+configurations gives congruence.
+
+For every pair $i,j$,
+\begin{align}
+  |x_i(\theta)-x_j(\theta)|^2
+  &=(e_i-e_j)^{\mathsf T}G(\theta)(e_i-e_j)\notag\\
+  &=\cos^2\theta\,|p_i-p_j|^2
+    +\sin^2\theta\,|q_i-q_j|^2.
+  \label{eq:distance-interpolation}
+\end{align}
+Differentiating gives
+\begin{equation}\label{eq:distance-square-derivative}
+  \frac{\dd}{\dd\theta}|x_i(\theta)-x_j(\theta)|^2
+  =
+  \sin(2\theta)
+  \bigl(|q_i-q_j|^2-|p_i-p_j|^2\bigr)
+  \le0.
+\end{equation}
+Thus every squared distance, and hence every distance, is nonincreasing.
+\end{proof}
+
+\subsection{Proof of the low-rank theorem}
+
+\begin{proof}[Proof of \cref{thm:low-rank}]
+By \cref{lem:gram-contraction}, the endpoint contraction is realized as an
+analytic continuous contraction in $\R^R$.  Under
+\eqref{eq:rank-condition}, embed this motion isometrically in $\R^{d+2}$.
+The endpoint configurations are congruent to configurations in $\R^d$, so
+\cref{thm:codim-two} applies and yields both desired inequalities.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:planar}]
+By \eqref{eq:rank-2d}, $R\le2d$.  For $d\le2$,
+\[
+  2d\le d+2.
+\]
+Thus \cref{thm:low-rank} applies.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:small-N}]
+By \eqref{eq:rank-Nminus1}, $R\le N-1$.  If $N\le d+3$, then
+$R\le d+2$, so \cref{thm:low-rank} applies.
+\end{proof}
+
+\section{Inclusion--exclusion and the high-multiplicity obstruction}
+\label{sec:inclusion-exclusion}
+
+This route gives useful special cases but does not close the general problem.
+Let $B_1,\dots,B_N$ be measurable sets and define the multiplicity
+\[
+  m(x)=\#\{i:x\in B_i\}.
+\]
+For every integer $m\ge1$,
+\[
+  1=m-\binom m2+\binom{m-1}{2}.
+\]
+Integrating the resulting pointwise identity gives
+\begin{equation}\label{eq:multiplicity-identity}
+  \Vol\!\left(\bigcup_iB_i\right)
+  =
+  \sum_i\Vol(B_i)
+  -
+  \sum_{i<j}\Vol(B_i\cap B_j)
+  +
+  \int_{\{m\ge3\}}\binom{m(x)-1}{2}\,\dd x.
+\end{equation}
+
+For two fixed balls, the intersection volume is a nonincreasing function of
+the distance between their centers.  One way to see this is to write it as
+the convolution of the indicators of two centered balls, evaluated at the
+center displacement; the convolution of two radial nonincreasing functions
+is radial nonincreasing.  Hence every pairwise overlap weakly increases under
+an endpoint contraction.
+
+Formula \eqref{eq:multiplicity-identity} therefore proves the union inequality
+for $N=2$.  It also proves it whenever both the initial and final unions have
+covering multiplicity at most two, because the final integral then vanishes at
+both endpoints.  In general, however, the last term changes with no controlled
+sign.  This is the precise failure of the naive inclusion--exclusion route:
+the obstruction begins at triple overlap and not at pairwise geometry.
+
+For the intersection inequality, inclusion--exclusion is even less naturally
+aligned with the target, because the common $N$-fold overlap is the last term
+rather than a monotone leading term.
+
+\section{Proof-search log: routes that did not close}
+\label{sec:failed-routes}
+
+The purpose of this section is to prevent future work from repeating the same
+logical mistakes.  A route is labelled ``discarded'' only in the sense that
+the specific implication tested below is invalid or insufficient; it does not
+mean that no refinement of the general idea can work.
+
+\subsection{Straight-line interpolation: \discarded}
+
+The most immediate motion is
+\[
+  x_i(t)=(1-t)p_i+tq_i.
+\]
+Even for two points, endpoint contraction does not make the distance along
+this path nonincreasing.  Take
+\[
+  p_1=q_1=0,
+  \qquad
+  p_2=(1,0),
+  \qquad
+  q_2=(-a,0),
+  \qquad 0<a<1.
+\]
+The endpoint distance contracts from $1$ to $a$, but along the straight-line
+motion it is
+\[
+  |1-(1+a)t|,
+\]
+which decreases to zero and then increases to $a$.  Thus the first-variation
+formula cannot be applied to straight-line interpolation.
+
+The successful replacement is the orthogonal/Gram interpolation
+\eqref{eq:distance-interpolation}, which makes the \emph{squared} distances a
+convex combination with monotone coefficients.  Its cost is an increase of
+ambient dimension.
+
+\subsection{A \texorpdfstring{$1$}{1}-Lipschitz extension: wrong inclusion direction}
+
+The endpoint map $p_i\mapsto q_i$ is $1$-Lipschitz on the finite set of
+centers.  Suppose one extends it to a $1$-Lipschitz map
+$F:\R^d\to\R^d$.  Then
+\[
+  x\in B(p_i,r_i)
+  \quad\Longrightarrow\quad
+  |F(x)-q_i|
+  =|F(x)-F(p_i)|
+  \le|x-p_i|<r_i,
+\]
+so
+\begin{equation}\label{eq:lipschitz-image-inclusion}
+  F\!\left(\bigcup_iB(p_i,r_i)\right)
+  \subseteq
+  \bigcup_iB(q_i,r_i).
+\end{equation}
+A $1$-Lipschitz map does not increase $d$-dimensional volume, but this gives
+only
+\[
+  \Vol_d\bigl(F(U_p)\bigr)\le\Vol_d(U_p)
+  \quad\text{and}\quad
+  \Vol_d\bigl(F(U_p)\bigr)\le\Vol_d(U_q).
+\]
+These two upper bounds on the same image do not compare $\Vol_d(U_p)$ and
+$\Vol_d(U_q)$.  Surjectivity onto $U_q$ is absent and generally implausible.
+For one ball, a constant extension already shows how small the image can be.
+Thus the extension theorem points in the wrong logical direction.
+
+\subsection{Convex hull and global inclusion: \discarded}
+
+Pairwise contraction does not force the convex hull to shrink in volume.  In
+$\R^2$, let
+\[
+  P=\{(-1,0),(1,0),(0,\eps)\},
+  \qquad \eps=\frac1{100},
+\]
+and let $Q$ be the vertices of an equilateral triangle of side length
+$1/2$.  Every pairwise distance in $Q$ is $1/2$, while the distances in $P$
+are $2$ and $\sqrt{1+\eps^2}$, so $Q$ is an endpoint contraction of $P$.
+However,
+\[
+  \operatorname{area}(\conv P)=\eps=\frac1{100},
+  \qquad
+  \operatorname{area}(\conv Q)=\frac{\sqrt3}{16}>\frac1{100}.
+\]
+Consequently no proof based on monotonicity of convex-hull volume can work.
+For equal radii,
+\[
+  \conv\!\left(\bigcup_iB(p_i,r)\right)
+  =\conv\{p_i\}+B(0,r),
+\]
+so the same example also rules out a universal containment of the contracted
+neighborhood inside the original neighborhood after a rigid motion, at least
+for sufficiently small $r$.
+
+This example is also a useful warning: the planar union inequality, proved in
+\cref{cor:planar}, is not a consequence of a simpler convex-hull monotonicity.
+The union can decrease while its convex hull increases.
+
+\subsection{Surface-area monotonicity: inconclusive}
+
+For equal radii, define
+\[
+  V_P(r)=\Vol_d\!\left(\bigcup_iB(p_i,r)\right).
+\]
+At regular radii, the derivative $V_P'(r)$ is the exposed
+$(d-1)$-dimensional boundary measure of the union.  Therefore a hypothetical
+pointwise inequality
+\[
+  V_Q'(r)\le V_P'(r)
+  \quad\text{for almost every }r
+\]
+would imply the volume inequality after integration from $0$ to the desired
+radius.  This motivated a numerical probe of exposed surface area in
+three-dimensional random examples.
+
+The exploratory protocol was:
+\begin{enumerate}
+  \item sample a random configuration $P$;
+  \item sample a second random configuration $Q_0$ and rescale it by a factor
+  slightly smaller than
+  \[
+    \min_{i<j}\frac{|p_i-p_j|}{|q_{0,i}-q_{0,j}|},
+  \]
+  thereby enforcing all endpoint contraction inequalities;
+  \item for each center and radius, sample many directions on the sphere and
+  count the proportion of boundary points not covered by any other ball;
+  \item sum these exposed proportions to estimate total boundary area.
+\end{enumerate}
+No robust violation was found in the limited runs retained during the proof
+search, and one larger run was terminated by the computation time limit.
+This has no evidentiary value.  More importantly, even a true equal-radius
+surface-area theorem would require separate work for unequal radii and for
+critical radii where the boundary topology changes.  The route was therefore
+not used in the proof.
+
+\subsection{Iterating codimension-two descent: state is lost}
+
+Suppose a continuous contraction is available in $\R^{d+m}$ with $m\ge4$.
+One may regard each endpoint configuration as lying in a
+$(d+m-2)$-dimensional subspace and apply codimension-two descent once.  This
+produces a volume inequality in dimension $d+m-2$.
+
+It does \emph{not} produce a continuous contraction in $\R^{d+m-2}$.  Hence
+the hypothesis needed to apply the descent theorem a second time has been
+lost.  An endpoint inequality is not a replacement for a monotone-distance
+motion.  The apparent induction
+\[
+  d+m\longrightarrow d+m-2\longrightarrow\cdots\longrightarrow d
+\]
+is therefore circular at its second arrow.
+
+\subsection{Direct neighborhood comparison: no canonical set order}
+
+For equal radii,
+\[
+  \bigcup_iB(p_i,r)=\{p_1,\dots,p_N\}+B(0,r).
+\]
+The endpoint condition orders only the finite metric matrices.  It supplies
+neither an inclusion between these Minkowski neighborhoods nor a measure
+preserving map from one onto the other.  The failed Lipschitz-extension route
+and the convex-hull example above show two distinct manifestations of this
+loss of global set order.
+
+\section{Higher codimension and the fractional-integral obstruction}
+\label{sec:higher-codim}
+
+The Gram interpolation always gives a motion in dimension
+\[
+  R\le\min\{2d,N-1\},
+\]
+but $R$ may exceed $d+2$.  This section explains exactly why the slicing
+argument used in \cref{thm:codim-two} does not automatically extend.
+
+\subsection{The general slicing transform}
+
+Let an endpoint configuration lie in a $d$-dimensional affine subspace of
+$\R^{d+m}$.  For either the union or the intersection, let $F(u)$ denote the
+$d$-dimensional volume after replacing each squared radius $r_i^2$ by
+$r_i^2+u$, with a negative squared radius interpreted as an empty ball.  Let
+$H(s)$ be the corresponding $(d+m)$-dimensional volume after the common shift
+$r_i^2\mapsto r_i^2+s$.  Polar integration in the $m$ orthogonal directions
+gives
+\begin{equation}\label{eq:general-slice-transform}
+  H(s)
+  =
+  \frac{\pi^{m/2}}{\Gamma(m/2)}
+  \int_{-\infty}^s
+  (s-u)^{m/2-1}F(u)\,\dd u.
+\end{equation}
+For a continuous contraction, the power-wall argument still gives, with the
+appropriate orientation of the endpoint difference,
+\begin{equation}\label{eq:higher-codim-information}
+  \Delta(s)\ge0,
+  \qquad
+  \Delta'(s)\ge0
+\end{equation}
+wherever the derivative exists.  The first inequality is ambient-dimensional
+volume monotonicity; the second follows because the truncated power walls
+increase under a common shift of squared radii.
+
+When $m=2$, formula \eqref{eq:general-slice-transform} reduces to
+\[
+  H(s)=\pi\int_{-\infty}^sF(u)\,\dd u,
+  \qquad H'(s)=\pi F(s),
+\]
+so \eqref{eq:higher-codim-information} gives the desired sign of $F(0)$.
+
+When $m=4$, one would need a sign for $\Delta''(0)$, not merely for
+$\Delta'(0)$.  For odd $m$, one needs a fractional derivative.  No such
+higher-order sign follows formally from \eqref{eq:higher-codim-information}.
+
+\subsection{An exact scalar counterexample to order-preserving inversion}
+
+The next lemma proves that the missing implication is genuinely false for
+arbitrary scalar profiles.  It does not give a counterexample to the geometric
+conjecture, because the constructed function is not shown to arise as a
+difference of ball-union or ball-intersection profiles.
+
+\begin{lemma}[Codimension-three inversion is not order preserving]
+\label{lem:abel-counterexample}
+Define
+\[
+  f(u)=\1_{[0,1]}(u)-\frac14\1_{[1,2]}(u)
+\]
+and
+\begin{equation}\label{eq:Abel-A}
+  A(s)=\int_{-\infty}^s\frac{f(u)}{\sqrt{s-u}}\,\dd u.
+\end{equation}
+Then $f<0$ on $(1,2)$, but
+\begin{equation}\label{eq:Abel-A-positive}
+  A(s)\ge0
+  \qquad\text{for every }s\in\R.
+\end{equation}
+Consequently
+\[
+  D(s)=\int_{-\infty}^sA(v)\,\dd v
+  =2\int_{-\infty}^s\sqrt{s-u}\,f(u)\,\dd u
+\]
+satisfies
+\[
+  D(s)\ge0,
+  \qquad
+  D'(s)\ge0
+\]
+for every $s$ where the derivative is interpreted classically, even though
+the underlying profile $f$ is negative on an interval.
+\end{lemma}
+
+\begin{proof}
+For $s\le0$, $A(s)=0$.  For $0<s\le1$,
+\[
+  A(s)=\int_0^s\frac{\dd u}{\sqrt{s-u}}=2\sqrt s>0.
+\]
+For $1\le s\le2$,
+\begin{align*}
+  A(s)
+  &=2\sqrt s-2\sqrt{s-1}-\frac12\sqrt{s-1}\\
+  &=2\left(\sqrt s-\frac54\sqrt{s-1}\right).
+\end{align*}
+This is nonnegative because
+\[
+  \sqrt s\ge\frac54\sqrt{s-1}
+  \quad\Longleftrightarrow\quad
+  s\le\frac{25}{9},
+\]
+and $s\le2$.
+
+For $s\ge2$,
+\[
+  A(s)=2\left[
+  \sqrt s-\sqrt{s-1}
+  -\frac14\bigl(\sqrt{s-1}-\sqrt{s-2}\bigr)
+  \right].
+\]
+Moreover,
+\begin{align*}
+  \frac{\sqrt s-\sqrt{s-1}}
+       {\sqrt{s-1}-\sqrt{s-2}}
+  &=
+  \frac{\sqrt{s-1}+\sqrt{s-2}}
+       {\sqrt s+\sqrt{s-1}}\\
+  &\ge
+  \frac{\sqrt{s-1}}{\sqrt s+\sqrt{s-1}}\\
+  &\ge\frac1{\sqrt2+1}
+  =\sqrt2-1
+  >\frac14.
+\end{align*}
+Hence $A(s)\ge0$ for all $s$.
+
+Finally, Tonelli's theorem applies separately to the positive and negative
+parts, both of which have compact support.  Therefore
+\begin{align*}
+  D(s)
+  &=\int_{-\infty}^s\int_{-\infty}^v
+    \frac{f(u)}{\sqrt{v-u}}\,\dd u\,\dd v\\
+  &=\int_{-\infty}^s f(u)
+    \left(\int_u^s\frac{\dd v}{\sqrt{v-u}}\right)\dd u\\
+  &=2\int_{-\infty}^s\sqrt{s-u}\,f(u)\,\dd u.
+\end{align*}
+Since $A\ge0$, the function $D$ is nonnegative and nondecreasing, yet $f$ has
+a negative interval.
+\end{proof}
+
+\begin{remark}[What the counterexample rules out]
+The lemma rules out the formal inference
+\[
+  \Delta\ge0\text{ and }\Delta'\ge0
+  \quad\Longrightarrow\quad
+  \text{the profile difference has a fixed sign}
+\]
+for a codimension-three Abel transform.  It does not rule out an additional
+geometric property of ball profiles that could restore order preservation.
+Any higher-codimension proof must therefore identify and use such a property;
+it cannot rely only on positivity and monotonicity of the ambient volume
+difference.
+\end{remark}
+
+\section{Proof map and dependency ledger}\label{sec:ledger}
+
+The successful part of the argument can be summarized as follows.
+\[
+  \boxed{
+  \begin{gathered}
+  \text{endpoint contraction}\\
+  \Downarrow\quad\text{Gram interpolation in }\R^R\\
+  \text{analytic continuous contraction, }
+  R=\rank(G_p+G_q)\\
+  \Downarrow\quad R\le d+2\\
+  \text{continuous contraction in }\R^{d+2}\\
+  \Downarrow\quad\text{power walls + squared-radius shift}\\
+  \text{union decreases and intersection increases in }\R^d.
+  \end{gathered}}
+\]
+
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}
+                >{\raggedright\arraybackslash}p{0.43\textwidth}
+                >{\centering\arraybackslash}p{0.14\textwidth}}
+\toprule
+Statement & Dependencies & Status\\
+\midrule
+Power-diagram first variation for unions
+& nearest power cells, Reynolds flux cancellation, divergence theorem
+& $\closed$\\
+Power-diagram first variation for intersections
+& farthest power cells, same flux argument with reversed wall normal
+& $\closed$\\
+Monotonicity under analytic continuous contraction
+& first variation and $\delta_{ij}'\le0$
+& $\closed$\\
+Codimension-two descent
+& common squared-radius shift, wall inclusion, two-dimensional slicing
+& $\closed$\\
+Minimal-rank Gram path
+& PSD interpolation and simultaneous diagonalization after normalization by
+$A+B$
+& $\closed$\\
+Low combined Gram rank theorem
+& Gram path plus codimension-two descent
+& $\closed$\\
+All $d\le2$
+& $R\le2d\le d+2$
+& $\closed$\\
+All $N\le d+3$
+& $R\le N-1\le d+2$
+& $\closed$\\
+Unrestricted endpoint conjecture
+& requires a new bridge beyond the present descent argument
+& $\open$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The minimal unresolved alternatives are:
+
+\paragraph{Gap G1: ambient dimension reduction.}
+Prove that every endpoint contraction of configurations in $\R^d$ admits a
+continuous contraction in $\R^{d+2}$.  The Gram path only guarantees
+dimension $\rank(G_p+G_q)$, which can be as large as
+$\min\{2d,N-1\}$.
+
+\paragraph{Gap G2: geometric order-preserving inversion.}
+Show that differences of ball-union or ball-intersection radius profiles form
+a restricted class on which the transform
+\eqref{eq:general-slice-transform} admits an order-preserving inverse under
+the additional information supplied by power walls.  The scalar
+\cref{lem:abel-counterexample} shows that no unrestricted functional statement
+of this form is possible.
+
+\paragraph{Gap G3: higher-order wall monotonicity.}
+Derive enough sign information on higher derivatives of $\Delta(s)$ to invert
+\eqref{eq:general-slice-transform}.  The present argument gives only the first
+derivative sign.  For codimension four, convexity of $\Delta$ would suffice;
+for general even codimension, higher-order monotonicity would be needed; for
+odd codimension, a fractional analogue would be required.
+
+\section{Research directions suggested by the failed routes}
+\label{sec:next-steps}
+
+The following are concrete next problems rather than claims.
+
+\subsection{Study the special class of radius profiles}
+
+For a fixed configuration, define
+\[
+  F_U(u)=\Vol_d\!\left(\bigcup_iB(p_i,\sqrt{r_i^2+u})\right)
+\]
+and similarly $F_K(u)$ for intersections.  These functions are not arbitrary:
+they arise from semialgebraic sets, have finitely many combinatorial regimes on
+compact intervals away from vanishing radii, and their derivatives are
+weighted boundary measures.  A viable higher-codimension proof may need a
+variation-diminishing, total-positivity, or complete-monotonicity property
+specific to this class.  The first task is to formulate a property that is
+strong enough to exclude \cref{lem:abel-counterexample} but weak enough to be
+proved geometrically.
+
+\subsection{Differentiate the wall formula with respect to the shift}
+
+Formula \eqref{eq:delta-union-wall} expresses the endpoint volume difference
+as a nonnegative combination of expanding wall volumes.  The derivative in
+$s$ is a boundary measure inside each power wall.  Repeating this operation
+suggests a hierarchy of lower-dimensional strata.  The principal danger is
+that combinatorial changes and curvature terms may introduce alternating
+signs.  A useful intermediate goal is:
+
+\begin{problem}[Codimension-four test]
+For a continuous contraction in $\R^{d+4}$, is the corresponding function
+$\Delta_U(s)$ convex?  Is the intersection analogue convex with the same
+orientation?  A proof would settle the descent from codimension four; an exact
+counterexample would eliminate the most direct higher-derivative route.
+\end{problem}
+
+\subsection{Exploit the first unsolved number of centers}
+
+Since the low-rank argument covers $N\le d+3$, the first configuration size not
+covered by this note is
+\[
+  N=d+4.
+\]
+At this threshold the centered configuration space has dimension at most
+$d+3$, only one dimension above the codimension-two limit.  This is a natural
+place to search for an additional relation that reduces the Gram path by one
+dimension, or for a special one-step fractional descent.  In dimension three,
+the first uncovered size is $N=7$.
+
+\subsection{Search for structured elementary moves}
+
+Another possible route is to factor an arbitrary endpoint contraction into
+moves for which union and intersection monotonicity can be proved directly,
+such as motions controlled by a separating hyperplane, reflection-type moves,
+or contractions supported on a low-rank subset of centers.  Any such program
+must preserve the endpoint labels and must not assume that the intermediate
+moves remain in $\R^d$ unless that is proved.
+
+\subsection{Use computation only as a lemma generator}
+
+Numerical work may be useful for:
+\begin{itemize}
+  \item testing convexity or higher-order monotonicity of $\Delta(s)$;
+  \item locating the smallest configuration where a proposed profile property
+  fails;
+  \item exploring $N=d+4$ low-rank configurations;
+  \item guessing exact formulas for wall derivatives in fixed combinatorial
+  regimes.
+\end{itemize}
+Any positive numerical observation must eventually be replaced by a symbolic
+identity, a certified interval estimate covering all cases, or an exact finite
+enumeration certificate.
+
+\section{Final status}
+
+The note closes the following chain without numerical input:
+\begin{equation*}
+  \rank(G_p+G_q)\le d+2
+  \quad\Longrightarrow\quad
+  \begin{cases}
+  \Vol_d(\bigcup_i B(q_i,r_i))
+  \le \Vol_d(\bigcup_i B(p_i,r_i)),\\[1mm]
+  \Vol_d(\bigcap_i B(q_i,r_i))
+  \ge \Vol_d(\bigcap_i B(p_i,r_i)).
+  \end{cases}
+\end{equation*}
+This includes all endpoint contractions in dimensions one and two and all
+families with at most $d+3$ balls.
+
+The unrestricted problem remains outside the proof because the available
+continuous contraction may require ambient dimension larger than $d+2$.
+Codimension-two descent is exact, but it cannot be iterated without retaining
+a lower-dimensional continuous motion.  Direct inversion of the
+higher-codimension slicing transform is not order preserving for arbitrary
+profiles, as shown by \cref{lem:abel-counterexample}.  Future progress must
+therefore supply genuinely new geometric information: either a sharper
+ambient-dimension realization, a special order property of ball-volume
+profiles, or higher-order monotonicity of the power-wall expansion.
+
+\appendix
+
+\section{Verification checklist}
+
+The following points were checked explicitly in the closed part of the note.
+\begin{enumerate}
+  \item The contraction condition is used pairwise in
+  \eqref{eq:distance-square-derivative}; no unlabelled matching of centers is
+  introduced.
+  \item Unequal radii are allowed throughout.  The common parameter is added
+  to squared radii, not to radii.
+  \item Empty intersections cause no problem; their volume is zero and the
+  farthest-cell partition remains valid up to null boundaries.
+  \item Endpoint configurations in the codimension-two argument may occupy
+  different $d$-dimensional subspaces of $\R^{d+2}$.
+  \item The derivative at $s=0$ is justified by continuity of the endpoint
+  volume profile and the exact Fubini/polar-coordinate identity
+  \eqref{eq:codim-two-slice}.
+  \item Coincident centers are handled by deleting redundant concentric balls
+  and by continuity at isolated collision times.
+  \item The Gram path is given by an explicit analytic factorization; no
+  unproved continuous choice of eigenvectors is required.
+  \item No numerical computation is used in any theorem or corollary.
+  \item The scalar Abel example is used only to refute a formal inversion
+  principle, not as a geometric counterexample.
+\end{enumerate}
+
+\section{Compact proof certificate for future reference}
+
+For rapid reuse, the central proof can be compressed into four statements.
+
+\begin{enumerate}
+  \item Along an analytic continuous contraction in $\R^D$,
+  \[
+    \frac{\dd}{\dd t}\Vol_D\!\left(\bigcup_iB_i(t)\right)
+    =\sum_{i<j}\delta_{ij}'(t)\Vol_{D-1}W_{ij}(t),
+  \]
+  while
+  \[
+    \frac{\dd}{\dd t}\Vol_D\!\left(\bigcap_iB_i(t)\right)
+    =-\sum_{i<j}\delta_{ij}'(t)\Vol_{D-1}W^{ij}(t).
+  \]
+
+  \item After the common shift $r_i^2\mapsto r_i^2+s$, the power diagram is
+  fixed and every truncated wall increases with $s$.  Hence the appropriately
+  oriented endpoint volume difference $\Delta(s)$ is nondecreasing.
+
+  \item If the ambient dimension is $d+2$ and an endpoint configuration lies
+  in a $d$-plane, then
+  \[
+    H(s)=\pi\int_{-\infty}^sF(u)\,\dd u,
+    \qquad H'(0+)=\pi F(0).
+  \]
+  Therefore $\Delta'(0+)\ge0$ gives the desired $d$-dimensional inequality.
+
+  \item Every endpoint contraction has the analytic Gram path
+  \[
+    |x_i(\theta)-x_j(\theta)|^2
+    =\cos^2\theta\,|p_i-p_j|^2
+    +\sin^2\theta\,|q_i-q_j|^2
+  \]
+  in dimension $\rank(G_p+G_q)\le\min\{2d,N-1\}$.  If this rank is at most
+  $d+2$, apply the previous item.
+\end{enumerate}
+
+\end{document}
