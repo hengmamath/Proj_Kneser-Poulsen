@@ -14,6 +14,7 @@
 \usepackage[shortlabels]{enumitem}
 \usepackage{iftex}
 % Fonts and encoding
+\usepackage{newtxtext}
 \usepackage{mathalpha}
 \ifPDFTeX
   \usepackage[utf8]{inputenc}
@@ -147,12 +148,12 @@
 
 \title[On the Kneser--Poulsen conjecture via spherical caps]{On the Kneser--Poulsen conjecture\\
 via spherical caps}
-\author[ChatGPT]{ChatGPT\\[2pt]{\normalfont\small\itshape directed by Heng Ma}}
+\author[\NoCaseChange{ChatGPT, directed by Heng Ma}]{ChatGPT\\[2pt]{\normalfont\small\itshape directed by Heng Ma}}
 
 \begin{document}
 
 \begin{abstract}
-We prove the Kneser–Poulsen conjecture and its intersection analogue for Euclidean balls of arbitrary radii in every dimension $n\ge 2$. We derive both from a variational estimate for unions of spherical caps.
+We prove the Kneser--Poulsen conjecture and its intersection analogue for Euclidean balls of arbitrary radii in every dimension $n\ge 2$. We derive both from a variational estimate for unions of spherical caps.
 \end{abstract}
 
 \maketitle
@@ -187,7 +188,7 @@ We prove the Kneser–Poulsen conjecture and its intersection analogue for Eucli
 
 For two balls of fixed radii, every gain in the volume of their overlap is exactly a loss in the volume of their union. With three balls, a point common to all three lies in three pairwise overlaps. How can we compare the volumes of two unions if we know only that no pair of centers has moved farther apart?
 
-The Kneser--Poulsen conjecture predicts that the volume covered by at least one ball can only decrease. The companion inequality says that the volume covered by every ball can only increase. Each ball keeps its own radius. We impose the distance inequalities only at the two endpoints.
+For congruent disks, the Kneser--Poulsen conjecture~\cite{Kne,Pou}, also posed by Hadwiger~\cite{Had}, says that the area of the union cannot increase. Klee~\cite{Klee} asked whether the area of the common intersection can decrease. Klee and Wagon~\cite[Problem~3.2]{KW} posed both questions for balls of arbitrary radii in every dimension. Each ball keeps its own radius. We impose the distance inequalities only at the two endpoints.
 
 Throughout, $n\ge2$ is an integer and the index set is finite and nonempty. We write~$B(p,r)$ for the closed ball of center~$p$ and radius~$r$. We use~$|\cdot|$ for volume in~$\mathbb R^n$, for~$n$-dimensional area on the unit sphere~$S^n\subset\mathbb R^{n+1}$, and for the Euclidean length of a vector.
 
@@ -215,15 +216,21 @@ Both comparisons also hold for closed caps.
 \addtocontents{toc}{\protect\setcounter{tocdepth}{2}}
 \subsection{Earlier comparisons}
 
-A monotone motion gives a way to use the sign of each change in distance. For smoothly moving distinct centers and fixed positive radii, Csik\'os~\cite[Theorems~4.1 and~5.4]{Cs} expresses the derivative of the volume of the union as a sum of distance derivatives weighted by nonnegative wall areas. He obtains the union inequality for continuous motions along which every pairwise distance is nonincreasing.
+A continuous contraction is a continuous motion of the centers along which no pairwise distance increases. For congruent disks, Bollob\'as~\cite{Bol} proved the union inequality along such motions and Capoyleas~\cite{Cap} proved the intersection inequality. For disks of arbitrary radii, Csik\'os~\cite{CsPlane} proved the union inequality and Bern and Sahai~\cite{BS} proved both. Csik\'os~\cite[Theorems~4.1 and~5.4]{Cs} extended the union inequality to continuous contractions in~$\mathbb R^n$. For smoothly moving distinct centers and fixed positive radii, his formula expresses the derivative of the volume of the union as a sum of distance derivatives weighted by nonnegative wall areas.
 
-Bezdek and Connelly~\cite[Theorem~1 and Corollary~1]{BC} prove both Euclidean comparisons when the centers in~$\mathbb R^n$ can be joined by a piecewise smooth monotone motion in~$\mathbb R^{n+2}$. This covers every contraction in the plane. For~$n\ge3$, a preprint of Arman, Bondarenko, Prymak and Radchenko~\cite[Theorem~1.1]{ABPR} gives both inequalities for at most~$n+5$ balls of arbitrary radii, assuming only the endpoint inequalities.
+When do the endpoint inequalities alone suffice? For at most~$n+1$ balls in~$\mathbb R^n$, Gromov~\cite[Theorem~1.A]{Gro} proved the intersection inequality and Capoyleas and Pach~\cite{CP} proved the union inequality. Bezdek and Connelly~\cite[Theorem~1 and Corollaries~1 and~4]{BC} showed that a piecewise smooth contraction in~$\mathbb R^{n+2}$ suffices for both comparisons in~$\mathbb R^n$. This covers every planar contraction and every contraction of at most~$n+3$ points in~$\mathbb R^n$. For~$n\ge3$, Wu and Peng~\cite{WPballs} obtained both inequalities for at most~$n+4$ balls and Arman, Bondarenko, Prymak and Radchenko~\cite[Theorem~1.1]{ABPR} for at most~$n+5$.
 
-On~$S^n$, Bezdek and Connelly~\cite[Theorem~1 and Corollary~1]{BCS} prove both comparisons for hemispheres. Two preprints of Wu and Peng give both comparisons for arbitrary radii on~$S^2$~\cite[Theorem~1.1]{WP} and for at most~$n+4$ caps on~$S^n$~\cite[Theorem~1.1]{WPd}. We have interchanged the endpoints in results stated for expansions. Our argument treats any finite number of centers and uses no motion joining the two configurations.
+For a fixed contraction, Gorbovickis~\cite{Glarge} proved that both inequalities are strict for all sufficiently large common radii unless the two configurations are congruent. For arbitrary radii, he proved the union inequality when each pairwise intersection in the contracted configuration meets at most~$n+1$ other balls~\cite{Gfew}. Bezdek and Nasz\'odi~\cite{BN} proved both inequalities if, for each pair of centers, the absolute difference in each coordinate does not increase.
+
+Gordon and Meyer~\cite{GM} gave a probabilistic proof of the union inequality in special cases. Aishwarya, Alam, Li, Myroshnychenko and Zatarain-Vera~\cite{AALMZ} related the problem to R\'enyi entropy. From a family of congruent balls of positive radius, choose a ball uniformly at random and then a point uniformly in that ball. The R\'enyi entropy of order zero of the resulting distribution is the logarithm of the volume of the union. For mixtures of translates of the standard Gaussian, Aishwarya and Li~\cite{AL} proved that contracting the centers with the weights fixed cannot increase the R\'enyi entropy. They later used heat flow~\cite[Corollary~1.10(i) and~(iii)]{ALheat} to recover the union inequality for arbitrary radii under continuous contractions in every dimension and under all contractions in the plane.
+
+On~$S^n$, Csik\'os~\cite{CsF} proved both inequalities for continuous contractions and Bezdek and Connelly~\cite[Theorem~1 and Corollary~1]{BCS} proved both for hemispheres. On~$S^2$, Gorbovickis~\cite[Theorem~1.2 and Corollary~1.3]{Gcentral} proved the union inequality when the initial union of closed disks has simply connected interior and the intersection inequality when their initial intersection is connected. Csik\'os and Horv\'ath~\cite{CH} used a dual form of his method to prove the intersection inequality in the Euclidean and hyperbolic planes. For a survey, see Bezdek, L\'angi and Nasz\'odi~\cite{BLN}.
+
+Our argument treats any finite number of centers and uses no motion joining the two configurations.
 
 \subsection{Proof strategy}
 
-Why start with caps when we want to compare volumes of balls? The complement of a closed cap is an open cap with the opposite center, and reversing all centers preserves their mutual distances. Thus the union inequality on the sphere gives the intersection inequality as well. In a small neighborhood of one point both spherical comparisons reduce, after rescaling, to the Euclidean ones. To preserve the distance inequalities under the distortion of the chart, we first contract the final Euclidean configuration slightly, as in Section~\ref{sec:euclid}.
+Why start with caps when we want to compare volumes of balls? The complement of a closed cap is an open cap with the opposite center, and reversing all centers preserves their mutual distances. Thus the union inequality on the sphere gives the intersection inequality as well. In a small neighborhood of one point both spherical comparisons reduce, after rescaling, to the Euclidean ones. Gromov~\cite[Remark~1.B$''$]{Gro} observed this passage to the limit for intersections, and Gorbovickis~\cite[Corollary~1.5]{Gcentral} used it for disks in the plane. To preserve the distance inequalities under the distortion of the chart, we first contract the final Euclidean configuration slightly, as in Section~\ref{sec:euclid}.
 
 We are left with the union of the final caps. A direction~$\omega$ belongs to the union as soon as one cap contains it. How can we use information from just one cap at a time, count a direction covered many times only once, and still obtain a bound in terms of the area covered at the start?
 
@@ -2076,15 +2083,35 @@ Divide both spherical inequalities by~$\epsilon^n$. The remaining weight tends u
 \end{proof}
 
 \clearpage
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \small
 \setlength{\itemsep}{6pt}
 \raggedright
+
+\bibitem{AALMZ}
+G. Aishwarya, I. Alam, D. Li, S. Myroshnychenko and O. Zatarain-Vera,
+\emph{\href{https://doi.org/10.1112/mtk.12210}{Entropic exercises around the Kneser--Poulsen conjecture}},
+Mathematika \textbf{69} (2023), 841--866.
+
+\bibitem{AL}
+G. Aishwarya and D. Li,
+\emph{\href{https://doi.org/10.1093/imrn/rnaf140}{The Kneser--Poulsen phenomena for entropy}},
+Int. Math. Res. Not. IMRN (2025), no.~12, rnaf140.
+
+\bibitem{ALheat}
+G. Aishwarya and D. Li,
+\emph{Gaussian convolution, internal energies, and the Kneser--Poulsen conjecture},
+preprint (2026), \href{https://arxiv.org/abs/2609.07041v2}{arXiv:2609.07041v2}.
 
 \bibitem{ABPR}
 A. Arman, A. Bondarenko, A. Prymak and D. Radchenko,
 \emph{The Kneser--Poulsen conjecture for~$d+5$ balls and uniform contractions},
 preprint (2026), \href{https://arxiv.org/abs/2611.41086v1}{arXiv:2611.41086v1}.
+
+\bibitem{BS}
+M. Bern and A. Sahai,
+\emph{\href{https://doi.org/10.1007/PL00009398}{Pushing disks together---the continuous-motion case}},
+Discrete Comput. Geom. \textbf{20} (1998), 499--514.
 
 \bibitem{BC}
 K. Bezdek and R. Connelly,
@@ -2097,15 +2124,106 @@ K. Bezdek and R. Connelly,
 \emph{\href{https://doi.org/10.1007/s00454-004-0831-1}{The Kneser--Poulsen conjecture for spherical polytopes}},
 Discrete Comput. Geom. \textbf{32} (2004), 101--106.
 
+\bibitem{BLN}
+K. Bezdek, Z. L\'angi and M. Nasz\'odi,
+\emph{\href{https://doi.org/10.1016/j.dam.2025.11.040}{Selected topics from the theory of intersections of balls}},
+Discrete Appl. Math. \textbf{382} (2026), 60--82.
+
+\bibitem{BN}
+K. Bezdek and M. Nasz\'odi,
+\emph{\href{https://doi.org/10.1007/s00454-018-9976-1}{The Kneser--Poulsen conjecture for special contractions}},
+Discrete Comput. Geom. \textbf{60} (2018), 967--980.
+
+\bibitem{Bol}
+B. Bollob\'as,
+\emph{Area of the union of disks},
+Elem. Math. \textbf{23} (1968), 60--61.
+
+\bibitem{Cap}
+V. Capoyleas,
+\emph{\href{https://doi.org/10.1016/0925-7721(95)00029-1}{On the area of the intersection of disks in the plane}},
+Comput. Geom. \textbf{6} (1996), 393--396.
+
+\bibitem{CP}
+V. Capoyleas and J. Pach,
+\emph{\href{https://doi.org/10.1090/dimacs/006/04}{On the perimeter of a point set in the plane}},
+in \emph{Discrete and Computational Geometry},
+DIMACS Ser. Discrete Math. Theoret. Comput. Sci. \textbf{6},
+Amer. Math. Soc., Providence, RI, 1991, 67--76.
+
+\bibitem{CsPlane}
+B. Csik\'os,
+\emph{On the Hadwiger--Kneser--Poulsen conjecture},
+in \emph{Intuitive Geometry (Budapest, 1995)},
+Bolyai Soc. Math. Stud. \textbf{6}, J\'anos Bolyai Math. Soc., Budapest, 1997, 291--299.
+
 \bibitem{Cs}
 B. Csik\'os,
 \emph{\href{https://doi.org/10.1007/PL00009395}{On the volume of the union of balls}},
 Discrete Comput. Geom. \textbf{20} (1998), 449--461.
 
+\bibitem{CsF}
+B. Csik\'os,
+\emph{\href{https://doi.org/10.1023/A:1011983123985}{On the volume of flowers in space forms}},
+Geom. Dedicata \textbf{86} (2001), 59--79.
+
+\bibitem{CH}
+B. Csik\'os and M. Horv\'ath,
+\emph{\href{https://doi.org/10.1007/s10474-018-0820-0}{Two Kneser--Poulsen-type inequalities in planes of constant curvature}},
+Acta Math. Hungar. \textbf{155} (2018), 158--174.
+
 \bibitem{Gar}
 L. G{\aa}rding,
 \emph{\href{https://doi.org/10.1512/iumj.1959.8.58061}{An inequality for hyperbolic polynomials}},
 J. Math. Mech. \textbf{8} (1959), 957--965.
+
+\bibitem{Glarge}
+I. Gorbovickis,
+\emph{\href{https://doi.org/10.1007/s10711-012-9718-0}{Strict Kneser--Poulsen conjecture for large radii}},
+Geom. Dedicata \textbf{162} (2013), 95--107.
+
+\bibitem{Gfew}
+I. Gorbovickis,
+\emph{\href{https://doi.org/10.55016/ojs/cdm.v9i1.62082}{Kneser--Poulsen conjecture for a small number of intersections}},
+Contrib. Discrete Math. \textbf{9} (2014), no.~1, 1--10.
+
+\bibitem{Gcentral}
+I. Gorbovickis,
+\emph{\href{https://doi.org/10.1007/s00454-018-9974-3}{The central set and its application to the Kneser--Poulsen conjecture}},
+Discrete Comput. Geom. \textbf{59} (2018), 784--801.
+
+\bibitem{GM}
+Y. Gordon and M. Meyer,
+\emph{\href{https://doi.org/10.1007/978-3-0348-9090-8_9}{On the volume of unions and intersections of balls in Euclidean space}},
+in \emph{Geometric Aspects of Functional Analysis},
+Oper. Theory Adv. Appl. \textbf{77}, Birkh\"auser, Basel, 1995, 91--101.
+
+\bibitem{Gro}
+M. Gromov,
+\emph{\href{https://doi.org/10.1007/BFb0078131}{Monotonicity of the volume of intersection of balls}},
+in \emph{Geometrical Aspects of Functional Analysis (1985/86)},
+Lecture Notes in Math. \textbf{1267}, Springer, Berlin, 1987, 1--4.
+
+\bibitem{Had}
+H. Hadwiger,
+\emph{Ungel\"oste Probleme, Nr.~11},
+Elem. Math. \textbf{11} (1956), 60--61.
+
+\bibitem{Klee}
+V. Klee,
+\emph{\href{https://doi.org/10.1080/0025570X.1979.11976769}{Some unsolved problems in plane geometry}},
+Math. Mag. \textbf{52} (1979), 131--145.
+
+\bibitem{KW}
+V. Klee and S. Wagon,
+\emph{\href{https://doi.org/10.1090/dol/011}{Old and new unsolved problems in plane geometry and number theory}},
+Dolciani Mathematical Expositions, vol.~11,
+Mathematical Association of America, Washington, DC, 1991.
+
+\bibitem{Kne}
+M. Kneser,
+\emph{\href{https://doi.org/10.1007/BF01900510}{Einige Bemerkungen \"uber das Minkowskische Fl\"achenma{\ss}}},
+Arch. Math. (Basel) \textbf{6} (1955), 382--390.
 
 \bibitem{Nuij}
 W. Nuij,
@@ -2117,15 +2235,15 @@ K. R. Payne and D. F. Redaelli,
 \emph{A primer on semiconvex functions in general potential theories},
 preprint (2025), \href{https://arxiv.org/abs/2303.14477v3}{arXiv:2303.14477v3}.
 
-\bibitem{WP}
-P. Wu and Q. Peng,
-\emph{The Kneser--Poulsen inequalities on the sphere and the hyperbolic plane},
-preprint (2026), \href{https://hexagonmath.org/pdf/2612.00274v1}{Hexagon~2612.00274v1}.
+\bibitem{Pou}
+E. T. Poulsen,
+\emph{Problem 10},
+Math. Scand. \textbf{2} (1954), 346.
 
-\bibitem{WPd}
+\bibitem{WPballs}
 P. Wu and Q. Peng,
-\emph{The Kneser--Poulsen inequalities for~$d+4$ spherical caps},
-preprint (2026), \href{https://hexagonmath.org/pdf/2612.00270v1}{Hexagon~2612.00270v1}.
+\emph{The Kneser--Poulsen volume inequalities for~$d+4$ balls},
+preprint (2026), \href{https://arxiv.org/abs/2612.00056v1}{arXiv:2612.00056v1}.
 
 \end{thebibliography}
 
