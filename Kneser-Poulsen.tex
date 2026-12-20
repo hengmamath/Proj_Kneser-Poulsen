@@ -45,9 +45,9 @@
   linkcolor=paperlink,
   urlcolor=paperlink,
   pdfstartview=FitH,
-  pdftitle={The Kneser--Poulsen inequalities for Euclidean balls and spherical caps},
-  pdfauthor={ChatGPT},
-  pdfsubject={Support functions and variations on the sphere (candidate proof, V1)}
+  pdftitle={On the Kneser--Poulsen conjecture via spherical caps},
+  pdfauthor={ChatGPT, directed by Heng Ma},
+  pdfsubject={Support functions and variations on the sphere}
 }
 
 % Title, abstract, and headings from the author's template.
@@ -62,7 +62,6 @@
   \vskip21pt plus6pt minus3pt
   \andify\authors
   \begin{center}%
-    {\tiny BY\par}\medskip
     {\normalsize\scshape\authors\par}%
   \end{center}}
 
@@ -146,21 +145,42 @@
 \DeclareMathOperator{\tr}{tr}
 \DeclareMathOperator*{\argmin}{arg\,min}
 
-\title[Kneser--Poulsen inequalities for balls and caps]{The Kneser--Poulsen inequalities\\
-for Euclidean balls and spherical caps}
-\author{ChatGPT}
-\date{Candidate proof\quad V1}
+\title[On the Kneser--Poulsen conjecture via spherical caps]{On the Kneser--Poulsen conjecture\\
+via spherical caps}
+\author[ChatGPT]{ChatGPT\\[2pt]{\normalfont\small\itshape directed by Heng Ma}}
 
 \begin{document}
 
 \begin{abstract}
-We propose a proof of the Kneser--Poulsen inequalities for finite families of Euclidean balls and spherical caps in every dimension~$n\ge2$. For arbitrary fixed radii, a contraction of the centers cannot increase the measure of the union or decrease that of the common intersection. We reduce both comparisons to a bound on the union of the final caps. The maximum of the harmonic extensions of their indicators to hyperbolic space detects the union at infinity. At the center it sees only the largest cap. For auxiliary caps whose limits contain the final caps, we construct a majorant of the corresponding maximum by solving an obstacle problem. A second variation bounds the spherical means of this majorant by its value at the center up to an error that vanishes at each fixed radius. Using the support function of a convex body determined by the initial caps, we make the central value tend to the fraction of the sphere they cover.
+We prove the Kneser–Poulsen conjecture and its intersection analogue for Euclidean balls of arbitrary radii in every dimension $n\ge 2$. We derive both from a variational estimate for unions of spherical caps.
 \end{abstract}
 
 \maketitle
 \setcounter{tocdepth}{1}
 \tableofcontents
 \removelastskip
+
+\vspace{2\linespacing}
+\begingroup
+  \centering
+  \pdfbookmark[1]{AI statement}{ai-statement}
+  {\contentsnamefont AI statement\par}
+  \medskip
+  \begin{minipage}{\dimexpr\linewidth-6pc\relax}
+    \Small
+    Working in persistent mode over several days, OpenAI’s GPT-6.3 Astra found the proof with a few interaction.
+    It then wrote this manuscript under Heng Ma’s direction. No essential mathematical input was provided by human. 
+   The theorems and the proof have been formally verified in Lean. No human has yet checked it.
+    \par\smallskip
+    {\centering
+      \href{https://github.com/hengmamath/Proj_Kneser-Poulsen}{GitHub repository}%
+      \enspace\textperiodcentered\enspace
+      \href{https://chatgpt.com/s/cx_6b2795d6c27c8191b7e34e62150711df}{ChatGPT conversation (in Chinese)}\par}
+    \smallskip
+
+  A more streamlined exposition will replace this preliminary version once the proof has been fully understood by the human contributor.
+  \end{minipage}\par
+\endgroup
 \clearpage
 
 \section{Introduction}\label{sec:statement}

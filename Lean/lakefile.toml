@@ -1,6 +1,6 @@
 name = "kneser_poulsen"
 version = "0.1.0"
-defaultTargets = ["KneserPoulsen"]
+defaultTargets = ["KneserPoulsen", "CheckStatements", "CheckManuscript"]
 
 [leanOptions]
 autoImplicit = false
@@ -14,3 +14,10 @@ rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
 
 [[lean_lib]]
 name = "KneserPoulsen"
+
+# Keep the expanded statements outside the proof library, available for export.
+[[lean_lib]]
+name = "CheckStatements"
+
+[[lean_lib]]
+name = "CheckManuscript"

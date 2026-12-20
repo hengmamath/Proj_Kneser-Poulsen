@@ -99,8 +99,8 @@ private theorem compatible_total (e : Sphere n) {G : Set (Sphere n × Sphere n)}
       · exact hG.1.1 _ ha
     · intro a ha b hb
       rcases mem_insert_iff.mp ha with rfl | ha <;> rcases mem_insert_iff.mp hb with rfl | hb
-      · simp [real_inner_self_eq_norm_sq]
-      · rw [real_inner_comm, real_inner_comm y.val]
+      · simp
+      · rw [real_inner_comm, real_inner_comm b.2.val y.val]
         exact hxy ⟨b, hb⟩
       · exact hxy ⟨a, ha⟩
       · exact hG.1.2 _ ha _ hb
